@@ -51,7 +51,7 @@ function getSuggestions(inputWord) {
 }
 
 function loadDictionary(filePath) {
-    fetch(filePath)
+    return fetch(filePath)
         .then((response) => {
             if (!response.ok) {
                 throw new Error(`Failed to load dictionary: ${response.statusText}`);
@@ -63,20 +63,30 @@ function loadDictionary(filePath) {
                 .split('\n')
                 .map((line) => line.trim().toLowerCase())
                 .filter((word) => word); // in case there are empty lines
-            
+
             console.log('Dictionary loaded successfully');
             document.getElementById('checkButton').disabled = false;
         })
+        .catch((error) => {
+            console.error('Error loading dictionary:', error);
+            const suggestionsList = document.getElementById('suggestionsList');
+            suggestionsList.innerHTML = '';
+            const li = document.createElement('li');
+            li.textContent = 'Failed to load dictionary. Please try again.';
+            suggestionsList.appendChild(li);
+        });
 }
 
 function handleSpellCheck() {
-    const inputWord = document.getElementById('wordInput').value.toLowerCase();
+    if (dictionary.length === 0) return;
+
+    const inputWord = document.getElementById('wordInput').value.trim().toLowerCase();
     if (!inputWord) return;
 
     const suggestions = getSuggestions(inputWord);
 
-        const suggestionsList = document.getElementById('suggestionsList');
-        suggestionsList.innerHTML = '';
+    const suggestionsList = document.getElementById('suggestionsList');
+    suggestionsList.innerHTML = '';
 
     suggestions.forEach((suggestion) => {
         const li = document.createElement('li');
@@ -92,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Enter runs the same check as the button.
     document.getElementById('wordInput').addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
+        if (event.key === 'Enter' && !document.getElementById('checkButton').disabled) {
             handleSpellCheck();
         }
     });
